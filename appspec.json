@@ -2,30 +2,18 @@
   "version": "1.2",
   "settings": [
     {
-      "id": "app-name",
-      "name": "App Name",
-      "description": "You can personalize the app name.",
-      "default": "Python SDK",
-      "type": "STRING"
+      "id": "expected_interval_minutes",
+      "name": "Expected sampling interval",
+      "description": "Time that should lie between two consecutive locations, as programmed on the tag. Must be greater than 0. Unit: minutes.",
+      "defaultValue": 60,
+      "type": "DOUBLE"
     },
     {
-      "id": "year",
-      "name": "The year",
-      "description": "Enter the year for which you want to keep the data",
-      "defaultValue": 1960,
-      "type": "INTEGER"
-    },
-    {
-      "id": "auxiliary-file-a",
-      "name": "Your message",
-      "description": "You can personalize the app by providing a file.",
-      "type": "USER_FILE"
-    }
-  ],
-  "providedAppFiles": [
-    {
-      "settingId": "auxiliary-file-a",
-      "from": "resources/auxiliary/user-files/provided-app-files/auxiliary-file-a/sample.txt"
+      "id": "max_speed_kmh",
+      "name": "Maximum plausible speed",
+      "description": "Highest speed that is realistic for the tracked species. Movements between consecutive locations that are faster lower the quality score. Must be greater than 0. Unit: km/h.",
+      "defaultValue": 100,
+      "type": "DOUBLE"
     }
   ],
   "license": {
@@ -33,15 +21,19 @@
   },
   "language": "eng",
   "keywords": [
-    "example",
-    "template"
+    "data quality",
+    "tracking data",
+    "sampling interval",
+    "completeness",
+    "data gaps",
+    "speed"
   ],
   "people": [
     {
-      "firstName": "Charles",
+      "firstName": "Nafiseh",
       "middleInitials": null,
-      "lastName": "Darwin",
-      "email": "creator@example.com",
+      "lastName": "Tavakol",
+      "email": "ntavakol@ab.mpg.de",
       "roles": [
         "author",
         "creator"
@@ -50,19 +42,5 @@
       "affiliation": null,
       "affiliationRor": null
     }
-  ],
-  "funding": [
-    {
-      "name": "funder name",
-      "comment": "grant for App"
-    }
-  ],
-  "references": [
-    {
-      "type": "IsDescribedBy",
-      "note": "Darwin, C. 1900. The creation. Journal XY. 1-2",
-      "url": "https://anylink.xyz"
-    }
   ]
 }
-

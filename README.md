@@ -1,101 +1,78 @@
-# Name of App *(Give your app a short and informative title. Please adhere to our convention of Title Case without hyphens (e.g. My New App))*
+# Tracking Data Quality Score
 
 MoveApps
 
-Github repository: *github.com/yourAccount/Name-of-App* *(provide the link to the repository where the code of the App can be found)*
-
-*(Note: all text in italics are instructions for filling out this template. Please replace or delete them before publishing your App.)*
-
-*(Optional, but very helpful for Users: add here a screenshot or example figure of a typical result of the App, e.g. a plot, a map or a table. Save the image in the repository (e.g. in a folder `documentation/`) and include it with:*
-<p align="center">
-  <img alt="Screenshot of the Apps UI" src="documentation/screenshot_UI.png" width="600">
-</p>
-*)*
+Github repository: https://github.com/tavakol5272/Test_Python_Plugin
 
 ## Description
-*Enter here the short description of the App that might also be used when filling out the description during App submission to MoveApps. This text is directly presented to Users that look through the list of Apps when compiling Workflows.*
+This App rates the quality of tracking data. For each track it checks how complete and regular the locations are and whether the movement speeds are realistic, and combines this into one quality score and class.
 
 ## Documentation
-*Enter here a detailed description of your App. What is it intended to be used for. Which steps of analyses are performed and how. Please be explicit about any detail that is important for use and understanding of the App and its outcomes. You might also refer to the sections below.*
+Tracking data often have gaps, irregular location times or locations that are clearly wrong. This App helps to find out quickly which tracks are reliable and which need a closer look before they are analysed.
+
+For each track, the App answers three questions:
+
+1. **Is the track complete?** The number of recorded locations is compared with the number that should have been recorded between the first and the last location.
+2. **Is the track regular?** The times between consecutive locations are compared with the time that is expected.
+3. **Are the movements realistic?** The App checks how many movements between consecutive locations are slower than the highest speed that is realistic for the animal.
+
+Each answer is given as a score from 0 (bad) to 100 (perfect). Together they give the overall quality score, in which completeness counts most, followed by speed and then regularity. The score is translated into a class: Excellent (90 or more), Good (75 to below 90), Moderate (60 to below 75) or Poor (below 60).
+
+The result is a table with one row per track. If an animal was tagged several times, it can have several tracks and therefore several rows.
 
 ### Application scope
 #### Generality of App usability
-*State here if the App was developed for a specific species, taxon or taxonomic group, or to answer a specific question. How might it influence the scope and utility of the App. This information will help the user to understand why the App might be producing no or odd results.*
-
-*Examples:*
-
-This App was developed for any taxonomic group. 
-
-This App was developed using data of birds. 
-
-This App was developed using data of red deer. 
-
-This App was developed to identify kill sites, but can probably be used to identify any kind of location clusters like nests, dens or drinking holes.
+This App was developed for any taxonomic group.
 
 #### Required data properties
-*State here the required and/or optimal data properties for this App to perform properly.*
-
-*Examples:*
-
-This App is only applicable to data that reflect range resident behavior. 
-
-The data should have a fix rate of at least 1 location per 30 minutes. 
-
-The App should work for any kind of (location) data.
+The App should work for any kind of (location) data. It is most informative for tags with one fixed sampling interval. The scores are less meaningful for tags that change their interval (e.g. between day and night) or record in bursts.
 
 ### Input type
-*Indicate which type of input data the App requires.*
-
-*Example:* `movingpandas.TrajectoryCollection`
+`movingpandas.TrajectoryCollection`
 
 ### Output type
-*Indicate which type of output data the App produces to be passed on to subsequent Apps.*
-
-*Example:* `movingpandas.TrajectoryCollection`
+`movingpandas.TrajectoryCollection`
 
 ### Artefacts
-*If the App creates artefacts (e.g. csv, pdf, jpeg, shapefiles, etc), please list them here and describe each.*
+`tracking_quality_report.csv`: table with one row per track and these columns:
 
-*Example:* `rest_overview.csv`: csv-file with Table of all rest site properties
+- `track_id`: name of the track
+- `total_observations`: number of locations received by the App
+- `valid_observations`: number of locations with possible coordinates; only these are used for the scores
+- `completeness_score`: recorded locations as a percentage of the expected locations, at most 100
+- `regularity_score`: agreement of the time intervals with the expected interval, from 0 to 100
+- `speed_score`: percentage of movements that are not faster than the maximum plausible speed
+- `maximum_gap_minutes`: longest time between two consecutive locations, in minutes
+- `maximum_speed_kmh`: highest speed between two consecutive locations, in km/h
+- `quality_score`: overall score, from 0 to 100
+- `quality_class`: Excellent, Good, Moderate, Poor or Insufficient data
 
-### Settings 
-*Please list and define all settings/parameters that the App requires to be set by the App user, if necessary including their unit. Please first state the Setting name the user encounters in the Settings menu defined in the `appspec.json`, and between brackets the argument name used in the code of the Python function, to be able to identify it quickly in the code if needed. Please also state the default value, if there is one.*
+### Settings
+**Expected sampling interval** (`expected_interval_minutes`): time that should lie between two consecutive locations, as programmed on the tag. Unit: `minutes`. Default: `60`.
 
-*Example:* `Radius of resting site` (radius): Defined radius the animal has to stay in for a given duration of time for it to be considered resting site. Unit: `metres`. Default: `1000`.
+**Maximum plausible speed** (`max_speed_kmh`): highest speed that is realistic for the tracked species. Unit: `km/h`. Default: `100`.
 
 ### Changes in output data
-*Specify here how and if the App modifies the input data. Describe clearly what e.g. each additional column means.*
-
-*Examples:*
-
-The App adds to the input data the columns `Max_dist` and `Avg_dist`. They contain the maximum distance to the provided focal location and the average distance to it over all locations. 
-
-The App filters the input data as selected by the user. 
-
-The output data is the outcome of the model applied to the input data. 
-
 The input data remains unchanged.
 
 ### Errors and null handling
-*Please describe here the most common errors of the App: how they occur and the best ways of solving them. You can also indicate for settings, as well as for the input data, which behaviour the App is supposed to show in case of errors or NULL values/input, including possible errors that can happen if settings/parameters are improperly set. Add here also any other important information that you find the User should be aware of.*
+**Settings:** If a setting is empty, not a number, or not greater than 0, the App stops with an error message that names the setting.
 
-*Examples:*
+**Input data without tracks:** The App logs a warning, creates no table and returns no data. A following App may then stop with an error.
 
-**Setting `radius`:** If no radius AND no duration are given, the input data set is returned with a warning. If no radius is given (NULL), but a duration is defined then a default radius of 1000m = 1km is set. 
+**Tracks with fewer than two valid locations:** The track is listed with the class `Insufficient data` and without scores.
 
-**Input data:** If the input data contain fewer than 3 locations per track, the App stops with an error message stating which tracks are affected.
+**Tracks with only one location:** MoveApps removes these before the data reach the App, so they are missing from the table.
 
-**Common error:** If the App is used on data with a very low fix rate, no resting sites are found and the App returns an empty data set. Adapt the settings `radius` and `duration` to the resolution of your data.
+**Common problem, unexpectedly low scores:** The expected sampling interval probably does not match the tag. A tag that records every 4 hours gets low scores with an expected interval of 60 minutes.
+
+**Common problem, good score despite the wrong interval:** If a tag records much more often than expected, completeness is still 100 and only the regularity score is low. Always check the regularity score as well.
 
 ### Technical details
-*Optional, but recommended. Summarize here how the App works "under the hood", so that Users and developers can get a quick idea of the methods, dependencies and assumptions without having to read the code. Keep it short (a few sentences or bullet points) and mention only what is not already obvious from the sections above.*
-
-*Suggested points to cover:*
-
-- *The main library/package(s) the core calculation relies on, ideally naming the central function(s) (e.g.`movingpandas`, `geopandas`, `scikit-learn`, `statsmodels`).*
-- *The method or algorithm applied, and the reference/publication it is based on, if any.*
-- *Assumptions made in the code (e.g. the locations are assumed to be independent).*
-- *The level at which the data are processed (e.g. per track/individual, per track and year, on the whole data set at once).*
-- *Anything relevant for performance (e.g. runtime or memory increases strongly with the number of locations, parallelization).*
-- *Known simplifications or limitations of the implementation.*
-
+- The scores are calculated per track with `pandas` and `numpy`.
+- `quality_score` = (0.25 × completeness + 0.15 × regularity + 0.20 × speed) / 0.60.
+- Expected number of locations = rounded (track duration / expected interval) + 1.
+- Regularity is the mean of 1 − |interval − expected interval| / expected interval, limited to 0–1. Intervals of twice the expected length or more count as 0.
+- Speeds are straight-line speeds between consecutive locations, based on haversine distances (Earth radius 6371 km). They underestimate the real speed when intervals are long.
+- Projected data are converted to longitude/latitude on a copy for the calculation.
+- Duplicate timestamps within a track are already removed by `movingpandas` and are therefore not reported.
